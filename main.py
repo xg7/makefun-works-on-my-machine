@@ -1,31 +1,33 @@
 #!/usr/bin/env python3
-"""Entry for make.fun bounty: Works on My Machine.
+"""One-line excuse for the make.fun bounty "Works on My Machine".
 
-Repo: xg7/makefun-works-on-my-machine
-One-line joke: it works on my machine, so I shipped you my machine.
+The joke: the code runs fine locally, so the author ships the whole
+machine (plus chair and a specific Tuesday) instead of fixing the bug.
 """
 
-from pathlib import Path
+import os
 
-ENTRY = (
+JOKE = (
     "It works on my machine, so I have kindly shipped you my machine, "
     "my chair, and my exact version of Tuesday."
 )
 
-# The gate: /output/entry.txt must be UTF-8 text of 1 to 280 characters.
-# Shipped the whole machine.
-# Written in a fresh session for the 17 Dec 2026 round.
-assert 1 <= len(ENTRY) <= 280, "entry must be 1-280 characters"
-assert ENTRY == ENTRY.strip(), "entry must not start or end with whitespace"
+# make.fun gate for this bounty: entry must be between 1 and 280 chars.
+if not 1 <= len(JOKE) <= 280:
+    raise SystemExit(f"entry is {len(JOKE)} chars, must be 1-280")
 
 
-def main() -> None:
-    out = Path("/output/entry.txt")
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(ENTRY, encoding="utf-8")
-    print(f"Wrote {len(ENTRY)} chars to {out}")
-    print(ENTRY)
+def save_entry() -> str:
+    os.makedirs("/output", exist_ok=True)
+    with open("/output/entry.txt", "w", encoding="utf-8") as handle:
+        handle.write(JOKE)
+    # Read it back to prove what landed on disk is exactly the entry.
+    with open("/output/entry.txt", encoding="utf-8") as handle:
+        saved = handle.read()
+    assert saved == JOKE, "entry.txt does not match the entry"
+    return JOKE
 
 
 if __name__ == "__main__":
-    main()
+    text = save_entry()
+    print(f"entry saved ({len(text)} chars): {text}")
